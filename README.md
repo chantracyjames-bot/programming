@@ -27,4 +27,4 @@ If you want to read through my notes as a try to learn programming in multiple l
 
 If you want to have my repositories locally located onto your machines, i.e. download and access my files offline, follow this [guide](https://github.com/chantracyjames-bot/main/blob/main/guide.md).
 
-___Happy 1st Month of being in GitHub!!!___
+___Happy 3rd Month of being in GitHub!!!___
