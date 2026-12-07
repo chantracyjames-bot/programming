@@ -1,6 +1,6 @@
 package tracy.sorting;
 
-public class SortingAlgorithms {
+public class SortingMethods {
 
     // 1. Bubble Sort
     public static void bubbleSort(int[] arr) {      // Explanation ng Joke
