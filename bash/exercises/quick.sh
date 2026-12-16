@@ -14,7 +14,7 @@ ASSEMBLY_BIN="$HOME/Documents/Projects/programming/assembly/bin"
 C_BIN="$HOME/Documents/Projects/programming/c/bin"
 CPP_BIN="$HOME/Documents/Projects/programming/cpp/bin"
 JAVA_BIN="$HOME/Documents/Projects/programming/java/bin"
-PYTHON_BIN="$HOME/Documents/Projects/programming/python/bin"
+PYTHON_BIN="$HOME/Documents/Projects/programming/python/.venv/bin"
 RUST_BIN="$HOME/Documents/Projects/programming/rust/bin"
 
 # functions used for a clean output
@@ -224,7 +224,7 @@ check_file_validity() {
 				echo "how did you get here?"
 			;;
 		esac
-    elif [[ "$1" == "-w" || "$1" == "--compile-with-header" ]]; then
+    elif [[ "$1" == "-w" || "$1" == "--compile-with-header" || "$1" == "-wr" || "$1" == "--compile-and-run-with-header" ]]; then
         case "$2" in
             "c")
                 shift; shift;
@@ -408,7 +408,7 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
             out_csharp
-            dotnet run --file "${INPUT_FILE}" --no-restore --no-dependencies
+            dotnet run --file "${INPUT_FILE}"
 		;;
         "java")
             # no extensions
@@ -444,7 +444,7 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
             out_powershell
-            powershell "-ExecutionPolicy ByPass -File ${INPUT_FILE}"
+            pwsh "${INPUT_FILE}"
 		;;
         "rust")
             # no extensions
@@ -716,7 +716,7 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
             out_powershell
-            powershell "-ExecutionPolicy ByPass -File ${INPUT_FILE}"
+            pwsh "${INPUT_FILE}"
 		;;
         "rust")
             # no extensions
