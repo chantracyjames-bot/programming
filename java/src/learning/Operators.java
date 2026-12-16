@@ -1,5 +1,3 @@
-import javax.swing.plaf.basic.BasicInternalFrameTitlePane.SystemMenuBar;
-
 public class Operators {
     static void artihmeticOperators() {
         int num1 = 10;

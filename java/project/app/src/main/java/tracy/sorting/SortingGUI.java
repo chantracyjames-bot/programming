@@ -67,21 +67,17 @@ public class SortingGUI extends JFrame {
 
     public void startSortingProcess() {
         new Thread(() -> {
-            try {
-                SwingUtilities.invokeLater(() -> statusLabel.setText("Status: Sorting..."));
+            SwingUtilities.invokeLater(() -> statusLabel.setText("Status: Sorting..."));
 
-                long startNs = System.nanoTime();
-                runAlgorithm(algorithmIndex, arrayCopy);
-                long elapsedNs = System.nanoTime() - startNs;
-                double elapsedMs = elapsedNs / 1_000_000.0;
+            long startNs = System.nanoTime();
+            runAlgorithm(algorithmIndex, arrayCopy);
+            long elapsedNs = System.nanoTime() - startNs;
+            double elapsedMs = elapsedNs / 1_000_000.0;
 
-                SwingUtilities.invokeLater(() -> {
-                    statusLabel.setText(String.format("Done! Time: %.3f ms", elapsedMs));
-                    barPanel.updateBars(arrayCopy.clone(), -1, -1);
-                });
-            } catch (InterruptedException ex) {
-                Thread.currentThread().interrupt();
-            }
+            SwingUtilities.invokeLater(() -> {
+                statusLabel.setText(String.format("Done! Time: %.3f ms", elapsedMs));
+                barPanel.updateBars(arrayCopy.clone(), -1, -1);
+            });
         }).start();
     }
 
