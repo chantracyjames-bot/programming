@@ -34,6 +34,10 @@ function out_cpp_clang() {
     Write-Output "============= Code Output: C++ (clang) ============"
     separate
 }
+function out_csharp() { 
+    Write-Output "================= Code Output: C# ================="
+    separate
+}
 function out_java() { 
     Write-Output "================ Code Output: Java ================"
     separate
