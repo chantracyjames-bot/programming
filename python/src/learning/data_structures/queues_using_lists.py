@@ -4,7 +4,7 @@ class Queue:
         self.queue: list = []
 
     #> method to check if the queue is empty
-    def is_empty(self) -> None:
+    def is_empty(self) -> bool:
         return len(self.queue) == 0
 
     #> method to enqueue items from the queue

@@ -5,9 +5,7 @@ class Stack:
     
     #> method to check if the stack is empty
     def is_empty(self) -> bool:
-        if len(self.stack):
-            return False
-        return True
+        return not len(self.stack)
     
     #> method to push elements to the end of the stack
     def push(self, value) -> None:
