@@ -4,7 +4,7 @@
 namespace csharp.src.learning;
 // C#'s own take on Java's package
 
-public class Syntaxes
+public static class General
 // the name of class
 {
     public static void Main()
