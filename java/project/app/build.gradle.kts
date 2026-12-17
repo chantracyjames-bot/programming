@@ -31,7 +31,7 @@ dependencies {
 // Apply a specific Java toolchain to ease working on different environments.
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(26)
+        languageVersion = JavaLanguageVersion.of(27)
     }
 }
 
@@ -39,10 +39,22 @@ application {
     // Define the main class for the application.
 
     // CSP104 - Calculator Assignment
-    mainClass = "tracy.calc.MainCalculator"
+    // mainClass = "tracy.calc.Main"
 
-    // CC104 - Inventory Database Finals Project
+    // CSP104 - OOP Implementation Activity
+    // mainClass = "tracy.company.MainCompany"
+
+    // CC102 - Conversion Calculator
+    // mainClass = "tracy.conversion.Main"
+    
+    // CSP104 && CC105 - File-based Entity-Relationship OOP Implementation Midterm Project
+    // mainClass = "tracy.student_record.Main"
+
+    // CC103 - Inventory Database Finals Project
     // mainClass = "tracy.inventory.FinalsProject"
+
+    // CC105 - Sorting Algorithms Showcase
+    mainClass = "tracy.sorting.Main"
 }
 
 tasks.named<JavaExec>("run") {
