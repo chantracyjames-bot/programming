@@ -3,6 +3,6 @@ CREATE DATABASE IF NOT EXISTS learning;
 USE learning;
 
 SHOW DATABASES;
-SHOW TABLES
+SHOW TABLES;
 
-SELECT * FROM programming
+SELECT * FROM programming;
