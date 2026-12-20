@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/bash
 
 # A shortcut for compiling and running languages with a clean termincal output, using Code Runner.
 # Unlike Code Runner's verbose syntax to run programs, this script feeds from Code Runner's arguments without being too verbose.
@@ -9,27 +9,57 @@
 # To:
 # quick -cr cpp_clang /home/user/Documents/ my_program my_program.cpp
 
-# build folder locations for each language
-ASSEMBLY_BIN="$HOME/Documents/Projects/programming/assembly/bin"
-C_BIN="$HOME/Documents/Projects/programming/c/bin"
-CPP_BIN="$HOME/Documents/Projects/programming/cpp/bin"
-JAVA_BIN="$HOME/Documents/Projects/programming/java/bin"
-PYTHON_BIN="$HOME/Documents/Projects/programming/python/.venv/bin"
-RUST_BIN="$HOME/Documents/Projects/programming/rust/bin"
+# binary folder locations for each language
+ASSEMBLY_BIN=("/usr/bin/nasm" "/usr/bin/ld")
+BASH_BIN="/usr/bin/bash"
+C_BIN="/usr/bin/gcc"
+CPP_BIN=("/usr/bin/g++" "/usr/bin/clang++")
+CSHARP_BIN="/usr/bin/dotnet"
+JAVA_BIN=("/usr/bin/javac" "/usr/bin/java")
+JAVASCRIPT_BIN="/usr/bin/node"
+LUA_BIN="/usr/bin/lua"
+PYTHON_BIN="$PYTHON_VENV/bin/python"
+PWSH_BIN="/usr/bin/pwsh"
+RUST_BIN="/usr/bin/rustc"
+
+# binary collection
+BINARIES=(
+	ASSEMBLY_BIN
+	BASH_BIN
+	C_BIN
+	CPP_BIN
+	CSHARP_BIN
+	JAVA_BIN
+	JAVASCRIPT_BIN
+	LUA_BIN
+	PYTHON_BIN
+	PYTHON_BIN
+	PWSH_BIN
+	RUST_BIN
+)
+
+# output folders
+ASSEMBLY_OUT="$PROGRAMMING_DIR/assembly/bin"
+C_OUT="$PROGRAMMING_DIR/c/bin"
+CPP_OUT="$PROGRAMMING_DIR/cpp/bin"
+JAVA_OUT="$PROGRAMMING_DIR/java/bin"
+RUST_OUT="$PROGRAMMING_DIR/rust/bin"
 
 # functions used for a clean output
-separate()      { echo "==================================================="; }
-out_common()	{ echo "=================== Code Output ==================="; separate; }
-out_assembly()	{ echo "============== Code Output: Assembly =============="; separate; }
-out_bash()		{ echo "================ Code Output: Bash ================"; separate; }
-out_c()			{ echo "================== Code Output: C ================="; separate; }
-out_cpp_gpp()	{ echo "============== Code Output: C++ (g++) ============="; separate; }
-out_cpp_clang()	{ echo "============= Code Output: C++ (clang) ============"; separate; }
-out_csharp()	{ echo "================= Code Output: C# ================="; separate; }
-out_java()		{ echo "================ Code Output: Java ================"; separate; }
-out_python()	{ echo "=============== Code Output: Python ==============="; separate; }
-out_powershell(){ echo "============= Code Output: Powershell ============="; separate; }
-out_rust()		{ echo "================ Code Output: Rust ================"; separate; }
+separate()      	{ echo "==================================================="; }
+print_common()		{ echo "=================== Code Output ==================="; separate; }
+print_assembly()	{ echo "============== Code Output: Assembly =============="; separate; }
+print_bash()		{ echo "================ Code Output: Bash ================"; separate; }
+print_c()			{ echo "================== Code Output: C ================="; separate; }
+print_cpp_gpp()		{ echo "============== Code Output: C++ (g++) ============="; separate; }
+print_cpp_clang()	{ echo "============= Code Output: C++ (clang) ============"; separate; }
+print_csharp()		{ echo "================= Code Output: C# ================="; separate; }
+print_java()		{ echo "================ Code Output: Java ================"; separate; }
+print_javascript()	{ echo "============= Code Output: JavaScript ============="; separate; }
+print_lua()			{ echo "================= Code Output: Lua ================"; separate; }
+print_powershell()	{ echo "============= Code Output: PowerShell ============="; separate; }
+print_python()		{ echo "=============== Code Output: Python ==============="; separate; }
+print_rust()		{ echo "================ Code Output: Rust ================"; separate; }
 
 # help page
 help() {
@@ -47,19 +77,23 @@ help() {
 	echo ""
 	echo "OPTION"
 	echo "        -cr, --compile-run"
-	echo "                Compiles a given source file to an output directory and runs its output file"
+	echo "                Compiles a given source file to an output directory and runs its output file."
 	echo "        -c, --compile"
 	echo "                Compiles a given source file and places it in an output directory."
 	echo "        -r, --run"
 	echo "                Runs a given output file from a specified directory."
 	echo "        -s, --separate"
 	echo "                Prints the 'Code Output' text header."
+	echo "        -wr, --compile-run-with-header"
+	echo "                Compiles a given source file and its headers to an output directory and runs its output file. (WIP)"
+	echo "        -w, --compile-with-header"
+	echo "                Compiles a given source file and its heasders and places it in an output directory. (WIP)"
 	echo "NOTE"
 	echo "        [DIRECTORY] is the directory where the script will change directory (cd) into."
 	echo "        Not where it will place the output files in. Read the source file for more information."
 	echo ""
 	echo ""
-	echo "EXIT STATUS"
+	echo "exit STATUS"
 	echo "        0       Success. The script run without any problems."
 	echo "        1       Error. An error was encountered during execution."
 	echo ""
@@ -72,6 +106,24 @@ help() {
 	echo "                quick -cr rust $HOME/Documents my_program my_program.rs"
     echo "        Compile a C source file with header files from a specific directory and run it"
     echo "                quick -wr c $HOME/Documents output main.c my_header.c"
+}
+
+# validates the executables
+check_binaries() {
+	local binaryIsValid=true
+	for main_bin in "${BINARIES[@]}"; do
+		local -n target="$main_bin"
+
+		for bin in "${target[@]}"; do
+			if [[ ! -f "$bin" ]] && ! command -v "$bin" >/dev/null 2>&1; then
+				echo "Error: Binary '$bin' (from $main_bin) does not exist."
+				binaryIsValid=1
+			fi
+		done
+	done
+	if [[ ! "${binaryIsValid}" ]]; then
+		exit 1
+	fi
 }
 
 # validates the arguments
@@ -88,7 +140,7 @@ check_arguments() {
 						exit 1
 					fi
 				;;
-				"bash"|"csharp"|"powershell"|"python")
+				"bash"|"csharp"|"javascript"|"lua"|"powershell"|"python")
 					if [[ -z "$3" || -z "$4" ]]; then
 						echo "Error: Invalid Input: A directory, and a file is required. i.e quick -c lang $HOME/my_folder my_file.ext"
 						exit 1
@@ -105,7 +157,7 @@ check_arguments() {
 		;;
 		"-r"|"--run")
 			case "$2" in
-				"bash"|"c"|"cpp_gpp"|"cpp_clang"|"csharp"|"powershell"|"python"|"rust")
+				"bash"|"c"|"cpp_gpp"|"cpp_clang"|"csharp"|"javascript"|"lua"|"powershell"|"python"|"rust")
 					if [[ -z "$3" || -z "$4" ]]; then
 						echo "Error: Invalid Input: A directory, and a file is required. i.e quick -r lang $HOME/my_folder my_file.o"
 						exit 1
@@ -129,7 +181,7 @@ check_arguments() {
 				;;
 			esac
         ;;
-        "-wr"|"--compile-with-header")
+        "-w"|"--compile-with-header"|"-wr"|"--compile-run-with-header")
 			case "$2" in
 				"c")
 					if [[ -z "$3" || -z "$4" || -z "$5" ]]; then
@@ -202,9 +254,21 @@ check_file_validity() {
 					exit 1
 				fi
 			;;
+			"javascript")
+				if [[ "$3" != *.js ]]; then
+					echo "Error: Invalid JavaScript Source File: This script only validates .js source files."
+					exit 1
+				fi
+			;;
+			"lua")
+				if [[ "$3" != *.js ]]; then
+					echo "Error: Invalid Lua Source File: This script only validates .lua source files."
+					exit 1
+				fi
+			;;
 			"powershell")
 				if [[ "$3" != *.ps1 ]]; then
-					echo "Error: Invalid Powershell Script: This script only validates .ps1 script files."
+					echo "Error: Invalid PowerShell Script: This script only validates .ps1 script files."
 					exit 1
 				fi
 			;;
@@ -224,7 +288,7 @@ check_file_validity() {
 				echo "how did you get here?"
 			;;
 		esac
-    elif [[ "$1" == "-w" || "$1" == "--compile-with-header" || "$1" == "-wr" || "$1" == "--compile-and-run-with-header" ]]; then
+    elif [[ "$1" == "-w" || "$1" == "--compile-with-header" || "$1" == "-wr" || "$1" == "--compile-run-with-header" ]]; then
         case "$2" in
             "c")
                 shift; shift;
@@ -276,6 +340,18 @@ check_file_validity() {
 					exit 1
 				fi
 			;;
+			"javascript")
+				if [[ "$3" != *.js ]]; then
+					echo "Error: Invalid Output File: This script only runs .js source files."
+					exit 1
+				fi
+			;;
+			"lua")
+				if [[ "$3" != *.lua ]]; then
+					echo "Error: Invalid Output File: This script only runs .lua source files."
+					exit 1
+				fi
+			;;
 			"powershell")
 				if [[ "$3" != *.ps1 ]]; then
 					echo "Error: Invalid Output File: This script only runs .ps1 script files."
@@ -296,6 +372,9 @@ check_file_validity() {
 		echo "bug detected, tarcy must be eliminated."
 	fi
 }
+
+# checks binaries
+check_binaries
 
 # checks the validity of the arguments
 check_arguments "$@"
@@ -320,14 +399,14 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${ASSEMBLY_BIN}/${OUTPUT_FILE}" ]]; then { 
-				rm "${ASSEMBLY_BIN}/${OUTPUT_FILE}" 
+			if [[ -f "${ASSEMBLY_OUT}/${OUTPUT_FILE}" ]]; then { 
+				rm "${ASSEMBLY_OUT}/${OUTPUT_FILE}" 
 			} fi
-			nasm "${INPUT_FILE}" -f elf64 -o "${ASSEMBLY_BIN}/${OUTPUT_FILE}.o"
-			ld "${ASSEMBLY_BIN}/${OUTPUT_FILE}.o" -o "${ASSEMBLY_BIN}/${OUTPUT_FILE}"
-			if [[ -f "${ASSEMBLY_BIN}/${OUTPUT_FILE}" ]]; then { 
-				out_assembly
-				"${ASSEMBLY_BIN}/${OUTPUT_FILE}" 
+			"${ASSEMBLY_BIN[0]}" "${INPUT_FILE}" -f elf64 -o "${ASSEMBLY_OUT}/${OUTPUT_FILE}.o"
+			"${ASSEMBLY_BIN[1]}" "${ASSEMBLY_OUT}/${OUTPUT_FILE}.o" -o "${ASSEMBLY_OUT}/${OUTPUT_FILE}"
+			if [[ -f "${ASSEMBLY_OUT}/${OUTPUT_FILE}" ]]; then { 
+				print_assembly
+				"${ASSEMBLY_OUT}/${OUTPUT_FILE}" 
 			} 
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -338,8 +417,8 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
-            out_bash
-            bash "${INPUT_FILE}"
+			print_bash
+            "${BASH_BIN}" "${INPUT_FILE}"
         ;;
         "c")
             # no extensions
@@ -349,14 +428,14 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${C_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				rm "${C_BIN}/${OUTPUT_FILE}.o" 
+			if [[ -f "${C_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				rm "${C_OUT}/${OUTPUT_FILE}.o" 
 			} 
 			fi
-			gcc "${INPUT_FILE}" -o "${C_BIN}/${OUTPUT_FILE}.o"
-			if [[ -f "${C_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				out_c
-				"${C_BIN}/${OUTPUT_FILE}.o" 
+			"${C_BIN}" "${INPUT_FILE}" -o "${C_OUT}/${OUTPUT_FILE}.o"
+			if [[ -f "${C_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				print_c
+				"${C_OUT}/${OUTPUT_FILE}.o" 
 			} 
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -370,13 +449,13 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${CPP_BIN}/${OUTPUT_FILE}_gpp.o" ]]; then { 
-				rm "${CPP_BIN}/${OUTPUT_FILE}_gpp.o" 
+			if [[ -f "${CPP_OUT}/${OUTPUT_FILE}_gpp.o" ]]; then { 
+				rm "${CPP_OUT}/${OUTPUT_FILE}_gpp.o" 
 			} fi
-			g++ -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_BIN}/${OUTPUT_FILE}_gpp.o"
-			if [[ -f "${CPP_BIN}/${OUTPUT_FILE}_gpp.o" ]]; then { 
-				out_cpp_gpp
-				"${CPP_BIN}/${OUTPUT_FILE}_gpp.o" 
+			"${CPP_BIN[0]}" -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_OUT}/${OUTPUT_FILE}_gpp.o"
+			if [[ -f "${CPP_OUT}/${OUTPUT_FILE}_gpp.o" ]]; then { 
+				print_cpp_gpp
+				"${CPP_OUT}/${OUTPUT_FILE}_gpp.o" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -390,13 +469,13 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${CPP_BIN}/${OUTPUT_FILE}_clang.o" ]]; then { 
-				rm "${CPP_BIN}/${OUTPUT_FILE}_clang.o" 
+			if [[ -f "${CPP_OUT}/${OUTPUT_FILE}_clang.o" ]]; then { 
+				rm "${CPP_OUT}/${OUTPUT_FILE}_clang.o" 
 			} fi
-			clang++ -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_BIN}/${OUTPUT_FILE}_clang.o"
-			if [[ -f "${CPP_BIN}/${OUTPUT_FILE}_clang.o" ]]; then { 
-				out_cpp_clang
-				"${CPP_BIN}/${OUTPUT_FILE}_clang.o" 
+			"${CPP_BIN[1]}" -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_OUT}/${OUTPUT_FILE}_clang.o"
+			if [[ -f "${CPP_OUT}/${OUTPUT_FILE}_clang.o" ]]; then { 
+				print_cpp_clang
+				"${CPP_OUT}/${OUTPUT_FILE}_clang.o" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -407,8 +486,8 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
-            out_csharp
-            dotnet run --file "${INPUT_FILE}"
+            print_csharp
+            "${CSHARP_BIN}" run --file "${INPUT_FILE}"
 		;;
         "java")
             # no extensions
@@ -418,34 +497,50 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${JAVA_BIN}/${OUTPUT_FILE}.class" ]]; then { 
-				rm "$JAVA_BIN/${OUTPUT_FILE}.class"
+			if [[ -f "${JAVA_OUT}/${OUTPUT_FILE}.class" ]]; then { 
+				rm "$JAVA_OUT/${OUTPUT_FILE}.class"
 			} fi
-			javac "${INPUT_FILE}" -d "${JAVA_BIN}"
-			if [[ -f "${JAVA_BIN}/${OUTPUT_FILE}.class" ]]; then { 
-				out_java
-				java -cp "${JAVA_BIN}" "${OUTPUT_FILE}" 
+			"${JAVA_BIN[0]}" "${INPUT_FILE}" -d "${JAVA_OUT}"
+			if [[ -f "${JAVA_OUT}/${OUTPUT_FILE}.class" ]]; then { 
+				print_java
+				"${JAVA_BIN[1]}" -cp "${JAVA_OUT}" "${OUTPUT_FILE}" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
 			fi
         ;;
-        "python")
+        "javascript")
             # input file
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			out_python
-			"${PYTHON_BIN}/python" -u "${INPUT_FILE}"
+			print_javascript
+			"${JAVASCRIPT_BIN}" "${INPUT_FILE}"
+        ;;
+        "lua")
+            # input file
+            INPUT_FILE="$1"
+            shift
+            check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
+			print_javascript
+			"${LUA_BIN}" "${INPUT_FILE}"
         ;;
         "powershell")
             # input file
             INPUT_FILE="$1"
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
-            out_powershell
-            pwsh "${INPUT_FILE}"
-		;;
+            print_powershell
+            "${PWSH_BIN}" -NoProfile "${INPUT_FILE}"
+		;;		
+        "python")
+            # input file
+            INPUT_FILE="$1"
+            shift
+            check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
+			print_python
+			"${PYTHON_BIN}" -u "${INPUT_FILE}"
+        ;;
         "rust")
             # no extensions
             OUTPUT_FILE="${1%.*}"
@@ -454,13 +549,13 @@ if [[ ${RUN_TYPE} == "-cr" || ${RUN_TYPE} == "--compile-run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			if [[ -f "${RUST_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				rm "${RUST_BIN}/${OUTPUT_FILE}.o" 
+			if [[ -f "${RUST_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				rm "${RUST_OUT}/${OUTPUT_FILE}.o" 
 			} fi
-			rustc "${INPUT_FILE}" -o "${RUST_BIN}/${OUTPUT_FILE}.o"
-			if [[ -f "${RUST_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				out_rust
-				"${RUST_BIN}/${OUTPUT_FILE}.o" 
+			"${RUST_BIN}" "${INPUT_FILE}" -o "${RUST_OUT}/${OUTPUT_FILE}.o"
+			if [[ -f "${RUST_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				print_rust
+				"${RUST_OUT}/${OUTPUT_FILE}.o" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -484,9 +579,9 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			nasm "${INPUT_FILE}" -f elf64 -o "${ASSEMBLY_BIN}/${OUTPUT_FILE}.o"
-			ld "${ASSEMBLY_BIN}/${OUTPUT_FILE}.o" -o "${ASSEMBLY_BIN}/${OUTPUT_FILE}"
-			echo "Finished: Assembly Program Compiled: Build output is at '${ASSEMBLY_BIN}/${OUTPUT_FILE}'."
+			"${ASSEMBLY_BIN[0]}" "${INPUT_FILE}" -f elf64 -o "${ASSEMBLY_OUT}/${OUTPUT_FILE}.o"
+			"${ASSEMBLY_BIN[1]}" "${ASSEMBLY_OUT}/${OUTPUT_FILE}.o" -o "${ASSEMBLY_OUT}/${OUTPUT_FILE}"
+			echo "Finished: Assembly Program Compiled: Build output is at '${ASSEMBLY_OUT}/${OUTPUT_FILE}'."
 		;;
 		"bash")
 			echo "Finished: Note: Bash scripts are automatically compiled when run."
@@ -499,8 +594,8 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
 			check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			gcc "${INPUT_FILE}" -o "${C_BIN}/${OUTPUT_FILE}.o"
-			echo "Finished: C Program Compiled: Build output is at '${C_BIN}/${OUTPUT_FILE}.o.'"
+			"${C_BIN}" "${INPUT_FILE}" -o "${C_OUT}/${OUTPUT_FILE}.o"
+			echo "Finished: C Program Compiled: Build output is at '${C_OUT}/${OUTPUT_FILE}.o.'"
 		;;
 		"cpp_gpp")
             # no extensions
@@ -510,8 +605,8 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
 			check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			g++ -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_BIN}/${OUTPUT_FILE}_gpp.o"
-			echo "Finished: C++ Program Compiled: Build output is at '${CPP_BIN}/${OUTPUT_FILE}_gpp.o'."
+			"${CPP_BIN[0]}" -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_OUT}/${OUTPUT_FILE}_gpp.o"
+			echo "Finished: C++ Program Compiled: Build output is at '${CPP_OUT}/${OUTPUT_FILE}_gpp.o'."
 		;;
 		"cpp_clang")
             # no extensions
@@ -521,8 +616,8 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
 			check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			clang++ -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_BIN}/${OUTPUT_FILE}_clang.o"
-			echo "Finished: C++ Program Compiled: Build output is at '${CPP_BIN}/${OUTPUT_FILE}_clang.o'."
+			"${CPP_BIN[1]}" -std=c++23 -Wall -Wextra -Wpedantic "${INPUT_FILE}" -o "${CPP_OUT}/${OUTPUT_FILE}_clang.o"
+			echo "Finished: C++ Program Compiled: Build output is at '${CPP_OUT}/${OUTPUT_FILE}_clang.o'."
 		;;
 		"csharp")
 			echo "Finished: Note: Python programs are automatically compiled when run."
@@ -535,11 +630,17 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
 			check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			javac "${INPUT_FILE}" -d "${JAVA_BIN}"
-			echo "Finished: Java Program Compiled: Build output is at '${JAVA_BIN}/${OUTPUT_FILE}.class'."
+			"${JAVA_BIN[0]}" "${INPUT_FILE}" -d "${JAVA_OUT}"
+			echo "Finished: Java Program Compiled: Build output is at '${JAVA_OUT}/${OUTPUT_FILE}.class'."
+		;;
+		"javascript")
+			echo "Finished: Note: JavaScript programs are automatically compiled when run."
+		;;
+		"lua")
+			echo "Finished: Note: Lua programs are automatically compiled when run."
 		;;
 		"powershell")
-			echo "Finished: Note: Python programs are automatically compiled when run."
+			echo "Finished: Note: PowerShell programs are automatically compiled when run."
 		;;
 		"python")
 			echo "Finished: Note: Python programs are automatically compiled when run."
@@ -552,15 +653,15 @@ elif [[ ${RUN_TYPE} == "-c" || ${RUN_TYPE} == "--compile" ]]; then
             INPUT_FILE="$1"
             shift
 			check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			rustc "${INPUT_FILE}" -o "${RUST_BIN}/${OUTPUT_FILE}.o"
-			echo "Finished: Rust Program Compiled: Build output is at '${RUST_BIN}/${OUTPUT_FILE}.o'."
+			"${RUST_BIN}" "${INPUT_FILE}" -o "${RUST_OUT}/${OUTPUT_FILE}.o"
+			echo "Finished: Rust Program Compiled: Build output is at '${RUST_OUT}/${OUTPUT_FILE}.o'."
 		;; 
         *)
             echo "how did you get here?"
         ;;
     esac
 # compiles the file with its headers and runs the output file
-elif [[ ${RUN_TYPE} == "-wr" || ${RUN_TYPE} == "--compile-and-run-with-header" ]]; then
+elif [[ ${RUN_TYPE} == "-wr" || ${RUN_TYPE} == "--compile-run-with-header" ]]; then
     DIRECTORY="$1"
     shift
     cd "${DIRECTORY}" || echo "Warning: Chanding directory via command 'cd' failed."
@@ -573,14 +674,14 @@ elif [[ ${RUN_TYPE} == "-wr" || ${RUN_TYPE} == "--compile-and-run-with-header" ]
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}" "$@"
-			if [[ -f "${C_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				rm "${C_BIN}/${OUTPUT_FILE}.o" 
+			if [[ -f "${C_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				rm "${C_OUT}/${OUTPUT_FILE}.o" 
 			} 
 			fi
-			gcc "${INPUT_FILE}" "${@}" -o "${C_BIN}/${OUTPUT_FILE}.o"
-			if [[ -f "${C_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				out_c
-				"${C_BIN}/${OUTPUT_FILE}.o" 
+			"${C_BIN}" "${INPUT_FILE}" "${@}" -o "${C_OUT}/${OUTPUT_FILE}.o"
+			if [[ -f "${C_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				print_c
+				"${C_OUT}/${OUTPUT_FILE}.o" 
 			} 
 			else 
 				echo "Error: File Not Found: Did the source file/s successfully compiled?"
@@ -604,12 +705,12 @@ elif [[ ${RUN_TYPE} == "-w" || ${RUN_TYPE} == "--compile-with-header" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}" "$@"
-			if [[ -f "${C_BIN}/${OUTPUT_FILE}.o" ]]; then { 
-				rm "${C_BIN}/${OUTPUT_FILE}.o" 
+			if [[ -f "${C_OUT}/${OUTPUT_FILE}.o" ]]; then { 
+				rm "${C_OUT}/${OUTPUT_FILE}.o" 
 			} 
 			fi
-			gcc "${INPUT_FILE}" "${@}" -o "${C_BIN}/${OUTPUT_FILE}.o"
-			echo "Finished: C Program Compiled: Build output is at '${C_BIN}/${OUTPUT_FILE}.o.'"
+			"${C_BIN}" "${INPUT_FILE}" "${@}" -o "${C_OUT}/${OUTPUT_FILE}.o"
+			echo "Finished: C Program Compiled: Build output is at '${C_OUT}/${OUTPUT_FILE}.o.'"
         ;;
         *)
             echo "how did you get here?"
@@ -626,9 +727,9 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${ASSEMBLY_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_assembly
-				"${ASSEMBLY_BIN}/${COMPILED_FILE}" 
+			if [[ -f "${ASSEMBLY_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_assembly
+				"${ASSEMBLY_OUT}/${COMPILED_FILE}" 
 			} 
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -639,7 +740,7 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-            out_bash
+			print_bash
             bash "${INPUT_FILE}"
         ;;
         "c")
@@ -647,9 +748,9 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${C_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_c
-				"${C_BIN}/${COMPILED_FILE}" 
+			if [[ -f "${C_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_c
+				"${C_OUT}/${COMPILED_FILE}" 
 			} 
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -660,9 +761,9 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${CPP_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_cpp_gpp
-				"${CPP_BIN}/${COMPILED_FILE}" 
+			if [[ -f "${CPP_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_cpp_gpp
+				"${CPP_OUT}/${COMPILED_FILE}" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -673,9 +774,9 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${CPP_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_cpp_clang
-				"${CPP_BIN}/${COMPILED_FILE}" 
+			if [[ -f "${CPP_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_cpp_clang
+				"${CPP_OUT}/${COMPILED_FILE}" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -686,46 +787,62 @@ elif [[ ${RUN_TYPE} == "-r" || ${RUN_TYPE} == "--run" ]]; then
             INPUT_FILE="$1"
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
-            out_csharp
-            dotnet run --file "${INPUT_FILE}" --no-restore --no-dependencies
+            print_csharp
+            "${CSHARP_BIN}" run --file "${INPUT_FILE}" --no-restore --no-dependencies
 		;;
         "java")
             # no extensions
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${JAVA_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_java
-				java -cp "${JAVA_BIN}" "${COMPILED_FILE%.*}" 
+			if [[ -f "${JAVA_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_java
+				"${JAVA_BIN[1]}" -cp "${JAVA_OUT}" "${COMPILED_FILE%.*}" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
 			fi
         ;;
-        "python")
+        "javascript")
             # input file
             INPUT_FILE="$1"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
-			out_python
-			"${PYTHON_BIN}/python" -u "${INPUT_FILE}"
+			print_javascript
+			"${JAVASCRIPT_BIN}" "${INPUT_FILE}"
+        ;;
+        "lua")
+            # input file
+            INPUT_FILE="$1"
+            shift
+            check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
+			print_javascript
+			"${LUA_BIN}" "${INPUT_FILE}"
         ;;
         "powershell")
             # input file
             INPUT_FILE="$1"
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
             shift
-            out_powershell
-            pwsh "${INPUT_FILE}"
+            print_powershell
+            "${PWSH_BIN}" -NoProfile "${INPUT_FILE}"
 		;;
+        "python")
+            # input file
+            INPUT_FILE="$1"
+            shift
+            check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${INPUT_FILE}"
+			print_python
+			"${PYTHON_BIN}" -u "${INPUT_FILE}"
+        ;;
         "rust")
             # no extensions
             COMPILED_FILE="${1}"
             shift
             check_file_validity "${RUN_TYPE}" "${RUN_LANGUAGE}" "${COMPILED_FILE}"
-			if [[ -f "${RUST_BIN}/${COMPILED_FILE}" ]]; then { 
-				out_rust
-				"${RUST_BIN}/${COMPILED_FILE}" 
+			if [[ -f "${RUST_OUT}/${COMPILED_FILE}" ]]; then { 
+				print_rust
+				"${RUST_OUT}/${COMPILED_FILE}" 
 			}  
 			else 
 				echo "Error: File Not Found: Did the source file successfully compiled?"
@@ -742,37 +859,43 @@ elif [[ ${RUN_TYPE} == "-s" || ${RUN_TYPE} == "--separate" ]]; then
 			separate
 		;;
 		"common")
-			out_common
+			print_common
 		;;
 		"assembly")
-			out_assembly
+			print_assembly
 		;;
 		"bash")
-			out_bash
+			print_bash
 		;;
 		"c")
-			out_c
+			print_c
 		;;
 		"cpp_gpp")
-			out_cpp_gpp
+			print_cpp_gpp
 		;;
 		"cpp_clang")
-			out_cpp_clang
+			print_cpp_clang
 		;;
 		"csharp")
-			out_csharp
+			print_csharp
 		;;
 		"java")
-			out_java
+			print_java
+		;;
+		"javascript")
+			print_javascript
+		;;
+		"lua")
+			print_lua
 		;;
 		"powershell")
-			out_powershell
+			print_powershell
 		;;
 		"python")
-			out_python
+			print_python
 		;;
 		"rust")
-			out_rust
+			print_rust
 		;;
 		*)
 			echo "tell tarcy to git gud"
@@ -788,3 +911,4 @@ else
 	echo "        quick [OPTIONS] [LANGUAGE] [DIRECTORY] [FILE_WITHOUT_EXTENSION] [FILE_WITH_EXTENSION]"
 	echo "        quick [-h | --help]"
 fi
+# might get roasted for the amount of conditional statements
