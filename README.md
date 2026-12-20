@@ -8,7 +8,7 @@ Welcome to my GitHub repository, wherein, this is the place where I upload my fi
 The languages that I am familiar of are:
 + Beginner Level:
 	* C#
-	* JavaScipt (Node.js)
+	* JavaScript (Node.js)
 	* SQL (MySQL/MariaDB)
 + Intermediate Level:
 	* C
