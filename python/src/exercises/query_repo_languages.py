@@ -38,7 +38,7 @@ P_EXTENSIONS: dict = {
     'SQL': 'sql',
     'HTML': 'html',
     'Markdown': 'markdown',
-    'powershell': 'pwsh',
+    'PowerShell': 'pwsh',
     'Python': 'python',
     'Rust': 'rust',
 }
