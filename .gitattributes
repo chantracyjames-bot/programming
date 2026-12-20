@@ -5,7 +5,7 @@
 sql/**/*.sql linguist-detectable=true 
 sql/**/*.sql linguist-language=SQL 
 # i hate metafonts
-**/manifest.mf linguist-generated
+**/*.mf linguist-generated
 
 # Set the default behavior for all files.
 * text=auto eol=lf
