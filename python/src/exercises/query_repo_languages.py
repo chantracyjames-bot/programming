@@ -10,37 +10,38 @@ from github import Auth, Github
 # nvm, sql came first
 EXTENSIONS: dict = {
     'Assembly': ['.asm'],
-    'Shell': ['.sh'],
     'C': ['.c', '.h'],
     'C++': ['.cpp', '.cxx', '.hxx', '.hpp'],
     'C#': ['.cs'],
     'CSS': ['.css'],
+    'HTML': ['.html', '.htm'],
     'Java': ['.java'],
     'JavaScript': ['.js'],
-    'SQL': ['.sql', '.db'],
-    'HTML': ['.html', '.htm'],
+    'Lua': ['.lua'],
     'Markdown': ['.md'],
     'PowerShell': ['.ps1'],
     'Python': ['.py'],
     'Rust': ['.rs'],
+    'Shell': ['.sh'],
+    'SQL': ['.sql', '.db'],
 }
 
 # special edge-case for my p_notes repository mapping folder names to languages
 P_EXTENSIONS: dict = {
     'Assembly': 'assembly',
-    'Shell': 'shell',
+    'Shell': 'bash',
     'C': 'c',
     'C++': 'cpp',
-    'C#': 'cs',
+    'C#': 'csharp',
     'CSS': 'css',
     'Java': 'java',
     'JavaScript': 'javascript',
-    'SQL': 'sql',
     'HTML': 'html',
     'Markdown': 'markdown',
-    'PowerShell': 'pwsh',
+    'PowerShell': 'powershell',
     'Python': 'python',
     'Rust': 'rust',
+    'SQL': 'mysql',
 }
 
 # exempts binary-based files to prevent dumb errors
